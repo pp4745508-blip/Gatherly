@@ -1,0 +1,199 @@
+
+/* ==========================================================================
+   LOGIN PAGE — PROFESSIONAL ENHANCEMENT LAYER
+   Appended by Antigravity. Enhances without breaking existing login.css.
+   ========================================================================== */
+
+/* ── Animated background blobs on the promo panel ───────────────────────── */
+.login-promo {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(145deg, #2d1f14, #452a1a 50%, #5a3822);
+  background-size: 200% 200%;
+  animation: gradient-shift 12s ease infinite;
+}
+
+@keyframes gradient-shift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Floating geometric shapes as background decoration */
+.login-promo::before,
+.login-promo::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: float-blob 7s ease-in-out infinite alternate;
+}
+.login-promo::before {
+  width: 320px;
+  height: 320px;
+  top: -80px;
+  right: -60px;
+  background: radial-gradient(circle, #d7b78322 0%, transparent 70%);
+  animation-duration: 8s;
+}
+.login-promo::after {
+  width: 240px;
+  height: 240px;
+  bottom: -40px;
+  left: -50px;
+  background: radial-gradient(circle, #b7785b1e 0%, transparent 70%);
+  animation-duration: 10s;
+  animation-direction: alternate-reverse;
+}
+
+@keyframes float-blob {
+  from { transform: translateY(0) scale(1); }
+  to   { transform: translateY(24px) scale(1.08); }
+}
+
+/* Login promo copy entrance */
+.login-promo-copy {
+  animation: promo-enter .7s cubic-bezier(.34,1.4,.64,1) .1s both;
+}
+
+@keyframes promo-enter {
+  from { opacity: 0; transform: translateX(-24px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* Promo heading animated gradient shimmer */
+.login-promo h1 {
+  background: linear-gradient(135deg, #fff8f0, #d7b783, #f3d6b2, #d7b783);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: gradient-shift 5s ease infinite;
+}
+.login-promo h1 span {
+  -webkit-text-fill-color: transparent;
+  color: var(--lime);
+  background: linear-gradient(135deg, #d7b783, #f0cc8a);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* ── Login form card glassmorphism ───────────────────────────────────────── */
+.login-form-wrap {
+  backdrop-filter: blur(16px);
+  border: 1px solid #e1d2bfcc;
+  box-shadow:
+    0 24px 72px #4933211f,
+    0 4px 18px #4933210d,
+    inset 0 1px 0 #ffffffcc;
+  animation: form-enter .6s cubic-bezier(.34,1.4,.64,1) .2s both;
+  transition: box-shadow .25s ease, transform .25s ease;
+}
+.login-form-wrap:hover {
+  box-shadow:
+    0 28px 80px #49332128,
+    0 6px 22px #49332112,
+    inset 0 1px 0 #ffffffcc;
+  transform: translateY(-2px);
+}
+
+@keyframes form-enter {
+  from { opacity: 0; transform: scale(.96) translateY(18px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* ── Input focus animated gradient border ────────────────────────────────── */
+#login-form input:focus,
+#login-form select:focus,
+#signup-form input:focus {
+  border-color: #9a6b42 !important;
+  box-shadow: 0 0 0 3px #9a6b4228, 0 2px 8px #9a6b421a !important;
+  transform: none;
+}
+
+/* Animated label above focused input */
+#login-form label,
+#signup-form label {
+  transition: color .18s;
+}
+#login-form input:focus + label,
+#signup-form input:focus + label {
+  color: #9a6b42;
+}
+
+/* ── Submit button gradient + hover glow ─────────────────────────────────── */
+.login-submit {
+  background: linear-gradient(135deg, #34251b, #523623, #6e4530);
+  background-size: 200% 100%;
+  transition: background-position .3s ease, transform .2s cubic-bezier(.34,1.4,.64,1),
+              box-shadow .2s;
+  border-radius: 9px;
+  letter-spacing: .3px;
+}
+.login-submit:hover {
+  background-position: 100% 0;
+  transform: translateY(-3px);
+  box-shadow: 0 10px 28px #34251b40;
+}
+.login-submit:active {
+  transform: translateY(-1px) scale(.98);
+}
+
+/* ── Mode switch button ───────────────────────────────────────────────────── */
+.login-mode-switch {
+  transition: color .15s;
+  position: relative;
+}
+.login-mode-switch::after {
+  content: "";
+  display: block;
+  height: 1px;
+  width: 0;
+  background: var(--purple);
+  margin: 2px auto 0;
+  transition: width .25s ease;
+}
+.login-mode-switch:hover::after { width: 60%; }
+.login-mode-switch:hover { color: var(--purple-dark); }
+
+/* ── Art card shimmer ─────────────────────────────────────────────────────── */
+.login-art {
+  position: relative;
+  overflow: hidden;
+}
+.login-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, #ffffff15 50%, transparent 65%);
+  transform: translateX(-100%);
+  animation: shimmer-sweep 4s ease-in-out 1.5s infinite;
+}
+
+@keyframes shimmer-sweep {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+/* ── Login panel right side  ─────────────────────────────────────────────── */
+.login-panel {
+  animation: form-enter .5s cubic-bezier(.34,1.4,.64,1) .05s both;
+}
+
+/* ── Credentials box ─────────────────────────────────────────────────────── */
+.login-credentials {
+  border-radius: 9px;
+  transition: box-shadow .18s, transform .18s;
+}
+.login-credentials:hover {
+  box-shadow: 0 4px 14px #34251b14;
+  transform: translateY(-1px);
+}
+
+/* ── Responsive: stacked layout ──────────────────────────────────────────── */
+@media (max-width: 760px) {
+  .login-promo::before,
+  .login-promo::after { display: none; }
+  .login-promo-copy   { animation: none; }
+  .login-form-wrap    { animation-duration: .3s; }
+}

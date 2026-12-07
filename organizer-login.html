@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f294a">
+  <meta name="description" content="Event Organizer sign in for Gatherly.">
+  <link rel="icon" type="image/svg+xml" href="/images/gatherly-mark.svg?v=20261128-mark-clean">
+  <title>Organizer Sign In — Gatherly</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="login.css">
+</head>
+<body class="login-page portal-login-page" data-portal-login="organizer">
+  <main class="login-layout">
+    <section class="login-promo" aria-label="Gatherly Event Organizer Portal">
+      <a class="brand login-brand" href="organizer-login.html" aria-label="Gatherly Organizer home"><span class="brand-mark"><img src="/images/gatherly-mark.svg?v=20261128-mark-clean" alt=""></span> gatherly</a>
+      <div class="login-promo-copy">
+        <div class="eyebrow"><span class="live-dot"></span> EVENT ORGANIZER WORKSPACE</div>
+        <h1>Host events<br>people <span>love.</span></h1>
+        <p>Publish new experiences, manage ticket pricing, and track your live attendee analytics in real time.</p>
+        <div class="login-art" aria-hidden="true">
+          <div class="login-art-sun"></div>
+          <div class="login-art-card">HOST<br>YOUR<br><strong>NEXT BIG<br>EVENT.</strong></div>
+          <span class="login-art-star">✳</span>
+          <span class="login-art-caption">CREATE · MANAGE · GROW ↗</span>
+        </div>
+      </div>
+      <span class="login-footer-copy">Gatherly Organizer Portal · © 2026 Gatherly</span>
+    </section>
+
+    <section class="login-panel">
+      <div class="login-form-wrap">
+        <div class="eyebrow muted-eyebrow">CREATOR WORKSPACE · ORGANIZER</div>
+        <h2>Organizer sign in.</h2>
+        <p class="login-intro">Enter your organizer username and password to manage your events.</p>
+        <form id="portal-login-form">
+          <label for="portal-username">Username or email</label>
+          <input id="portal-username" name="username" type="text" placeholder="organizer or organizer@gatherly.app" autocomplete="username" required>
+          <label for="portal-password">Password</label>
+          <div class="password-input-wrap">
+            <input id="portal-password" name="password" type="password" required minlength="6" maxlength="72" autocomplete="current-password" placeholder="Enter organizer password">
+            <button class="password-visibility" type="button" aria-controls="portal-password" aria-label="Show password" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><path d="m3 3 18 18"/></svg>
+            </button>
+          </div>
+          <p class="login-error hidden" id="portal-login-error" role="alert"></p>
+          <button class="button button-dark login-submit" type="submit">Enter Organizer Portal <span>↗</span></button>
+        </form>
+        <p class="login-disclaimer">Organizer or Admin portal access is required to sign in here.</p>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="portal-login.js"></script>
+</body>
+</html>

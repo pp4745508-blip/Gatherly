@@ -1,0 +1,163 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function ownProfile(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function ownRegistrationPath(registrationId) {
+      return signedIn() && registrationId.matches('.*_' + request.auth.uid + '$');
+    }
+
+    function roleIs(role) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == role;
+    }
+
+    function isAdmin() {
+      return roleIs('admin');
+    }
+
+    function isOrganizer() {
+      return roleIs('organizer');
+    }
+
+    function validEventData() {
+      return request.resource.data.keys().hasAll([
+          'title', 'category', 'date', 'time', 'venue', 'price',
+          'description', 'expectations', 'image', 'capacity',
+          'cancelled', 'host', 'ownerUid', 'attendees'
+        ])
+        && request.resource.data.price >= 0
+        && request.resource.data.price < 500
+        && request.resource.data.capacity > 0
+        && request.resource.data.attendees >= 0
+        && request.resource.data.capacity >= request.resource.data.attendees;
+    }
+
+    match /users/{uid} {
+      allow read: if ownProfile(uid) || isAdmin();
+      allow create: if ownProfile(uid)
+        && request.resource.data.uid == uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.role == 'user'
+        && request.resource.data.keys().hasOnly([
+          'uid', 'email', 'displayName', 'role', 'savedIds', 'createdAt', 'photoURL'
+        ]);
+      allow update: if (isAdmin()
+          && uid != request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role'])
+          && request.resource.data.role in ['user', 'organizer', 'admin'])
+        || (signedIn() && request.auth.uid == uid
+          && request.resource.data.role == resource.data.role
+          && request.resource.data.uid == resource.data.uid
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['displayName', 'savedIds', 'photoURL']));
+      allow delete: if isAdmin();
+    }
+
+    match /events/{eventId} {
+      allow read: if true;
+      allow create: if signedIn()
+        && (isAdmin() || (isOrganizer()
+          && request.resource.data.ownerUid == request.auth.uid))
+        && validEventData();
+      allow update: if isAdmin()
+        || (isOrganizer()
+          && resource.data.ownerUid == request.auth.uid
+          && request.resource.data.ownerUid == resource.data.ownerUid
+          && request.resource.data.attendees == resource.data.attendees
+          && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'title', 'category', 'date', 'time', 'venue', 'price',
+            'description', 'expectations', 'image', 'capacity',
+            'host'
+          ])
+          && validEventData())
+        || (signedIn()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['attendees'])
+          && (
+            (request.resource.data.attendees == resource.data.get('attendees', 0) + 1
+              && existsAfter(/databases/$(database)/documents/registrations/$(eventId + "_" + request.auth.uid))
+              && getAfter(/databases/$(database)/documents/registrations/$(eventId + "_" + request.auth.uid)).data.status == 'registered'
+              && (!exists(/databases/$(database)/documents/registrations/$(eventId + "_" + request.auth.uid))
+                || get(/databases/$(database)/documents/registrations/$(eventId + "_" + request.auth.uid)).data.status == 'cancelled')
+              && request.resource.data.cancelled == false
+              && request.resource.data.attendees <= request.resource.data.capacity)
+            || (request.resource.data.attendees == resource.data.get('attendees', 0) - 1
+              && request.resource.data.attendees >= 0
+              && exists(/databases/$(database)/documents/registrations/$(eventId + "_" + request.auth.uid))
+              && get(/databases/$(database)/documents/registrations/$(eventId + "_" + request.auth.uid)).data.status == 'registered'
+              && getAfter(/databases/$(database)/documents/registrations/$(eventId + "_" + request.auth.uid)).data.status == 'cancelled')
+          ));
+      allow delete: if isAdmin();
+    }
+
+    match /registrations/{registrationId} {
+      allow get: if isAdmin() || ownRegistrationPath(registrationId);
+      allow get: if isAdmin()
+        || (signedIn() && (resource.data.attendeeUid == request.auth.uid
+          || resource.data.organizerUid == request.auth.uid));
+      allow list: if isAdmin()
+        || (signedIn() && (resource.data.attendeeUid == request.auth.uid
+          || resource.data.organizerUid == request.auth.uid));
+      allow create: if signedIn()
+        && registrationId == request.resource.data.eventId + "_" + request.auth.uid
+        && request.resource.data.attendeeUid == request.auth.uid
+        && request.resource.data.status == 'registered'
+        && request.resource.data.keys().hasAll([
+          'eventId', 'eventTitle', 'attendeeUid', 'organizerUid',
+          'name', 'email', 'status', 'createdAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'eventId', 'eventTitle', 'attendeeUid', 'organizerUid',
+          'name', 'email', 'status', 'createdAt',
+          'ticketId', 'qrToken', 'paymentStatus', 'checkedIn', 'checkedInAt', 'checkedInBy'
+        ])
+        && get(/databases/$(database)/documents/events/$(request.resource.data.eventId)).data.cancelled == false
+        && get(/databases/$(database)/documents/events/$(request.resource.data.eventId)).data.ownerUid
+          == request.resource.data.organizerUid
+        && request.resource.data.email == request.auth.token.email
+        && get(/databases/$(database)/documents/events/$(request.resource.data.eventId)).data.price == 0
+        && getAfter(/databases/$(database)/documents/events/$(request.resource.data.eventId)).data.attendees
+          == get(/databases/$(database)/documents/events/$(request.resource.data.eventId)).data.get('attendees', 0) + 1;
+      allow update: if (
+          (isAdmin() || (signedIn() && resource.data.organizerUid == request.auth.uid))
+          && resource.data.status == 'registered'
+          && resource.data.get('checkedIn', false) == false
+          && request.resource.data.checkedIn == true
+          && request.resource.data.checkedInBy == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['checkedIn', 'checkedInAt', 'checkedInBy'])
+        )
+        || (signedIn()
+        && resource.data.attendeeUid == request.auth.uid
+        && !('paymentId' in resource.data)
+        && get(/databases/$(database)/documents/events/$(resource.data.eventId)).data.price == 0
+        && request.resource.data.eventId == resource.data.eventId
+        && request.resource.data.attendeeUid == resource.data.attendeeUid
+        && request.resource.data.organizerUid == resource.data.organizerUid
+        && (
+          (resource.data.status == 'registered'
+            && request.resource.data.status == 'cancelled'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+            && getAfter(/databases/$(database)/documents/events/$(resource.data.eventId)).data.attendees
+              == get(/databases/$(database)/documents/events/$(resource.data.eventId)).data.get('attendees', 0) - 1)
+          || (resource.data.status == 'cancelled'
+            && request.resource.data.status == 'registered'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'status', 'createdAt', 'name', 'email', 'eventTitle'
+            ])
+            && request.resource.data.email == request.auth.token.email
+            && get(/databases/$(database)/documents/events/$(resource.data.eventId)).data.cancelled == false
+            && getAfter(/databases/$(database)/documents/events/$(resource.data.eventId)).data.attendees
+              == get(/databases/$(database)/documents/events/$(resource.data.eventId)).data.get('attendees', 0) + 1)
+        );
+      allow delete: if false;
+    }
+  }
+}

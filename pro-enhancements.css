@@ -1,0 +1,809 @@
+/* ==========================================================================
+   GATHERLY — PROFESSIONAL ENHANCEMENT LAYER
+   Appended by Antigravity. Do NOT edit styles.css directly.
+   All rules here override or extend the base styles via specificity.
+   ========================================================================== */
+
+/* ── 1. DESIGN TOKENS (extend root) ──────────────────────────────────────── */
+:root {
+  --accent: #7757ef;          /* CTA purple accent                            */
+  --accent-dark: #5b3fd4;
+  --accent-glow: #7757ef28;
+  --success: #22a85a;
+  --danger: #e03e5b;
+  --radius-card: 14px;
+  --radius-btn: 9px;
+  --shadow-card: 0 4px 18px #2f1e0e14, 0 1px 4px #2f1e0e0a;
+  --shadow-card-hover: 0 14px 44px #2f1e0e1f, 0 4px 12px #2f1e0e12;
+  --shadow-dialog: 0 32px 90px #11102a52, 0 4px 18px #11102a1a;
+  --transition-spring: cubic-bezier(.34,1.4,.64,1);
+  --transition-ease: cubic-bezier(.4,0,.2,1);
+  --gradient-hero-mesh:
+    radial-gradient(ellipse at 20% 50%, #9a6b4222 0, transparent 55%),
+    radial-gradient(ellipse at 80% 20%, #d7b78316 0, transparent 50%),
+    radial-gradient(ellipse at 55% 85%, #b7785b18 0, transparent 40%);
+}
+
+/* ── 2. KEYFRAME ANIMATIONS ──────────────────────────────────────────────── */
+
+@keyframes skeleton-shimmer {
+  0%   { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+
+@keyframes float-up {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slide-in-left {
+  from { opacity: 0; transform: translateX(-22px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes scale-in {
+  from { opacity: 0; transform: scale(.9) translateY(10px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes badge-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 #22a85a55; }
+  50%       { box-shadow: 0 0 0 7px transparent; }
+}
+
+@keyframes ripple-out {
+  to { transform: scale(4); opacity: 0; }
+}
+
+@keyframes progress-shrink {
+  from { width: 100%; }
+  to   { width: 0%; }
+}
+
+@keyframes shimmer-sweep {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+@keyframes bounce-in {
+  0%   { transform: scale(0.6); opacity: 0; }
+  60%  { transform: scale(1.08); }
+  80%  { transform: scale(0.97); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes ticker-fade {
+  0%   { opacity: 0; transform: translateY(6px); }
+  15%  { opacity: 1; transform: translateY(0); }
+  85%  { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-6px); }
+}
+
+@keyframes gradient-shift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* ── 3. GLOBAL FOUNDATION POLISH ─────────────────────────────────────────── */
+
+::selection {
+  background: #d7b78350;
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Loading bar at top of page */
+.page-loading-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 999;
+  height: 3px;
+  width: 0%;
+  background: linear-gradient(90deg, var(--lime), var(--pink), var(--accent));
+  background-size: 200% 100%;
+  animation: gradient-shift 2s ease infinite;
+  transition: width .3s var(--transition-ease), opacity .4s;
+  border-radius: 0 2px 2px 0;
+}
+.page-loading-bar.loading { width: 72%; }
+.page-loading-bar.done    { width: 100%; opacity: 0; }
+
+/* ── 4. TOPBAR — STICKY + SCROLL SHADOW ─────────────────────────────────── */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  transition: box-shadow .25s var(--transition-ease),
+              background .25s var(--transition-ease);
+}
+
+.topbar.scrolled {
+  background: #fffaf3f5;
+  box-shadow: 0 2px 20px #2f1e0e14, 0 1px 0 #e5d9c9;
+}
+
+/* Profile button refinement */
+.profile-button {
+  position: relative;
+  overflow: hidden;
+  transition: transform .18s var(--transition-spring),
+              box-shadow .18s;
+}
+.profile-button:hover {
+  transform: scale(1.1);
+  box-shadow: 0 4px 14px var(--accent-glow);
+}
+.profile-button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: white;
+  opacity: 0;
+  transform: scale(0);
+  transition: transform .4s, opacity .4s;
+}
+.profile-button:active::after { transform: scale(2.5); opacity: .15; }
+
+/* ── 5. SIDEBAR — ANIMATED ACTIVE INDICATOR ─────────────────────────────── */
+
+.sidebar-link {
+  position: relative;
+  transition: background .18s, color .18s, transform .18s,
+              box-shadow .18s;
+}
+
+.sidebar-link.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 60%;
+  background: var(--lime);
+  border-radius: 0 3px 3px 0;
+  animation: slide-in-left .22s var(--transition-spring) both;
+}
+
+.sidebar-link:hover {
+  transform: translateX(3px);
+  box-shadow: inset 0 0 0 1px #ffffff14;
+}
+
+/* ── 6. HERO — MESH BACKGROUND + GLASSMORPHISM ───────────────────────────── */
+
+.hero {
+  background:
+    var(--gradient-hero-mesh),
+    linear-gradient(125deg, #39271b, #563a27 70%, #67472e);
+  background-size: cover;
+  background-attachment: fixed;
+}
+
+/* Animated gradient shimmer on the hero art card */
+.art-poster {
+  position: relative;
+  overflow: hidden;
+}
+.art-poster::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 40%, #ffffff2a 50%, transparent 60%);
+  transform: translateX(-100%);
+  animation: shimmer-sweep 3.5s ease-in-out 1s infinite;
+}
+
+/* Floating orb decorations in hero — pulse */
+.art-sun {
+  animation: badge-pulse 3s ease-in-out infinite;
+}
+
+/* Hero copy entrance animation */
+.hero-copy {
+  animation: float-up .7s var(--transition-spring) .1s both;
+}
+.hero-art {
+  animation: float-up .7s var(--transition-spring) .28s both;
+}
+
+/* Live dot enhanced pulse */
+.live-dot {
+  animation: badge-pulse 2s ease-in-out infinite;
+  animation-name: live-pulse;
+}
+@keyframes live-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 #d7f66a60, 0 0 12px #d7f66a8c; }
+  50%       { box-shadow: 0 0 0 5px transparent, 0 0 18px #d7f66a9c; }
+}
+
+/* ── 7. EVENT CARDS — PROFESSIONAL DEPTH + HOVER ─────────────────────────── */
+
+.event-card {
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  border: 1px solid #e8d8c544;
+  transition: transform .25s var(--transition-spring),
+              box-shadow .25s var(--transition-ease);
+  overflow: hidden;
+}
+
+.event-card:hover {
+  transform: translateY(-6px) scale(1.01);
+  box-shadow: var(--shadow-card-hover);
+}
+
+/* Cover shimmer on hover */
+.event-cover {
+  position: relative;
+  overflow: hidden;
+}
+.event-cover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: linear-gradient(105deg, transparent 35%, #ffffff15 50%, transparent 65%);
+  transform: translateX(-100%);
+  transition: transform .6s var(--transition-ease);
+  pointer-events: none;
+}
+.event-card:hover .event-cover::before {
+  transform: translateX(100%);
+}
+
+/* Cover image smooth zoom on hover */
+.event-cover-image {
+  transition: transform .45s var(--transition-ease);
+}
+.event-card:hover .event-cover-image {
+  transform: scale(1.07);
+}
+
+/* Card action button */
+.card-action {
+  border-radius: var(--radius-btn);
+  letter-spacing: .2px;
+  position: relative;
+  overflow: hidden;
+  transition: background .2s, transform .15s var(--transition-spring),
+              box-shadow .2s;
+}
+.card-action:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px #76523630;
+}
+.card-action:active {
+  transform: translateY(0) scale(.98);
+}
+/* Ripple on card action */
+.card-action::after {
+  content: "";
+  position: absolute;
+  inset: 50% 50%;
+  width: 1px;
+  height: 1px;
+  border-radius: 50%;
+  background: #ffffff50;
+  transform: scale(0);
+  pointer-events: none;
+  transition: none;
+}
+.card-action:active::after {
+  animation: ripple-out .5s var(--transition-ease) forwards;
+}
+
+/* Staggered card entrance animation */
+.event-grid .event-card:nth-child(1)  { animation: float-up .5s var(--transition-spring) .05s both; }
+.event-grid .event-card:nth-child(2)  { animation: float-up .5s var(--transition-spring) .10s both; }
+.event-grid .event-card:nth-child(3)  { animation: float-up .5s var(--transition-spring) .15s both; }
+.event-grid .event-card:nth-child(4)  { animation: float-up .5s var(--transition-spring) .20s both; }
+.event-grid .event-card:nth-child(5)  { animation: float-up .5s var(--transition-spring) .25s both; }
+.event-grid .event-card:nth-child(6)  { animation: float-up .5s var(--transition-spring) .30s both; }
+.event-grid .event-card:nth-child(7)  { animation: float-up .5s var(--transition-spring) .35s both; }
+.event-grid .event-card:nth-child(8)  { animation: float-up .5s var(--transition-spring) .38s both; }
+.event-grid .event-card:nth-child(n+9){ animation: float-up .5s var(--transition-spring) .42s both; }
+
+/* ── 8. SKELETON LOADING CARDS ───────────────────────────────────────────── */
+
+.skeleton-card {
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  background: #e8d8c5;
+  box-shadow: var(--shadow-card);
+  border: 1px solid #e8d8c544;
+}
+.skeleton-cover {
+  height: 169px;
+  background: linear-gradient(90deg, #e0cdb7 0%, #eedfc9 40%, #e0cdb7 80%);
+  background-size: 800px 100%;
+  animation: skeleton-shimmer 1.5s ease-in-out infinite;
+}
+.skeleton-body { padding: 13px; }
+.skeleton-line {
+  height: 10px;
+  border-radius: 5px;
+  margin-bottom: 10px;
+  background: linear-gradient(90deg, #d9c8b2 0%, #ecdbc5 40%, #d9c8b2 80%);
+  background-size: 800px 100%;
+  animation: skeleton-shimmer 1.5s ease-in-out infinite;
+}
+.skeleton-line.short { width: 55%; }
+.skeleton-line.title { height: 16px; margin-bottom: 8px; }
+.skeleton-line.btn   { height: 32px; margin-top: 12px; border-radius: var(--radius-btn); }
+
+/* ── 9. SECTION HEADINGS — DECORATIVE ACCENT ─────────────────────────────── */
+
+.section-heading h2 {
+  position: relative;
+  display: inline-block;
+}
+.section-heading h2::after {
+  content: "";
+  display: block;
+  height: 3px;
+  width: 36px;
+  margin-top: 7px;
+  background: linear-gradient(90deg, var(--pink), var(--lime));
+  border-radius: 2px;
+  transform-origin: left;
+  animation: float-up .4s var(--transition-spring) .3s both;
+}
+
+/* Animate headings when view scrolls into view */
+.section-heading.is-visible h2 {
+  animation: float-up .5s var(--transition-spring) both;
+}
+
+/* ── 10. BUTTONS — GLOBAL POLISH + RIPPLE ─────────────────────────────────── */
+
+.button {
+  border-radius: var(--radius-btn);
+  position: relative;
+  overflow: hidden;
+  transition: transform .2s var(--transition-spring),
+              background .18s, box-shadow .18s;
+}
+.button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px #0000001a;
+}
+.button:active {
+  transform: translateY(-1px) scale(.98);
+}
+
+/* Button ripple effect */
+.button::before {
+  content: "";
+  position: absolute;
+  inset: 50% 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #ffffff45;
+  transform: scale(0);
+  transition: none;
+  pointer-events: none;
+}
+.button:active::before {
+  animation: ripple-out .55s ease-out forwards;
+}
+
+.button-dark {
+  background: linear-gradient(135deg, var(--ink), #523623);
+  box-shadow: 0 4px 14px #34251b30;
+}
+.button-dark:hover {
+  background: linear-gradient(135deg, #523623, #3a2015);
+  box-shadow: 0 8px 24px #34251b40;
+}
+
+.button-light {
+  background: linear-gradient(135deg, var(--lime), #c8a870);
+  box-shadow: 0 4px 14px #d7b78330;
+}
+.button-light:hover {
+  background: linear-gradient(135deg, #e5c484, var(--lime));
+}
+
+/* ── 11. DIALOGS — ENHANCED ENTER ANIMATION ──────────────────────────────── */
+
+dialog[open] {
+  animation: scale-in .28s var(--transition-spring) both;
+}
+
+dialog::backdrop {
+  animation: float-up .2s ease both;
+}
+
+/* Dialog close button */
+.dialog-close {
+  transition: transform .18s var(--transition-spring),
+              background .15s, color .15s;
+}
+.dialog-close:hover {
+  transform: scale(1.15) rotate(10deg);
+  background: #f7eee5;
+  color: var(--ink);
+}
+
+/* ── 12. TOAST NOTIFICATIONS — PROGRESS BAR ──────────────────────────────── */
+
+.toast {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  box-shadow: 0 8px 28px #0000001e, 0 2px 8px #00000012;
+  animation: float-up .3s var(--transition-spring) both;
+}
+
+/* Progress bar at bottom of toast */
+.toast::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  width: 100%;
+  background: linear-gradient(90deg, var(--lime), var(--pink));
+  animation: progress-shrink 4s linear forwards;
+}
+
+.toast.toast-error::after {
+  background: var(--danger);
+}
+.toast.toast-success::after {
+  background: var(--success);
+}
+
+/* ── 13. STATUS BADGES — PULSING LIVE INDICATOR ──────────────────────────── */
+
+.status-live {
+  position: relative;
+  padding-left: 14px;
+}
+.status-live::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--success);
+  animation: badge-pulse 1.8s ease-in-out infinite;
+}
+
+/* Cover price badge */
+.cover-price {
+  backdrop-filter: blur(8px);
+  background: #ffffffd0;
+  border-radius: 6px;
+  font-weight: 800;
+  letter-spacing: .2px;
+  transition: transform .2s var(--transition-spring);
+}
+.event-card:hover .cover-price {
+  transform: scale(1.07);
+}
+
+/* ── 14. DASHBOARD STATS CARDS ────────────────────────────────────────────── */
+
+.stat-card {
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  transition: transform .22s var(--transition-spring),
+              box-shadow .22s;
+  position: relative;
+  overflow: hidden;
+}
+.stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-card-hover);
+}
+/* Shimmer strip behind stat */
+.stat-card::before {
+  content: "";
+  position: absolute;
+  top: 0; right: 0;
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #d7b78328 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* Stat numbers animate in */
+.stat-card.animate-in .stat-value {
+  animation: bounce-in .6s var(--transition-spring) both;
+}
+
+/* ── 15. TABLE ROWS — HOVER HIGHLIGHT ─────────────────────────────────────── */
+
+.dashboard-panel tr {
+  transition: background .15s;
+}
+.dashboard-panel tbody tr:hover {
+  background: #f4e9da !important;
+}
+
+/* ── 16. FORM INPUTS — FOCUS ENHANCEMENT ─────────────────────────────────── */
+
+input:not([type="file"]):not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  transition: border-color .18s, box-shadow .18s, background .18s;
+}
+
+input:not([type="file"]):not([type="checkbox"]):not([type="radio"]):focus,
+select:focus,
+textarea:focus {
+  border-color: var(--pink) !important;
+  box-shadow: 0 0 0 3px #b7785b22 !important;
+  background: #fffcf8 !important;
+}
+
+/* Category chips */
+.category-chip {
+  transition: background .15s, color .15s, transform .15s, border-color .15s;
+}
+.category-chip:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px #34251b18;
+}
+.category-chip.selected {
+  background: linear-gradient(135deg, var(--ink), #523623);
+  border-color: var(--ink);
+  box-shadow: 0 4px 12px #34251b28;
+}
+
+/* ── 17. EMPTY STATES ─────────────────────────────────────────────────────── */
+
+.empty-cards {
+  position: relative;
+}
+.empty-cards::before {
+  content: "";
+  display: block;
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #d7b78330 0%, transparent 70%);
+  margin: 0 auto 16px;
+  animation: float-up .5s var(--transition-spring) both;
+}
+.empty-cards b {
+  animation: float-up .5s var(--transition-spring) .08s both;
+}
+
+/* ── 18. PORTAL MENU POLISH ─────────────────────────────────────────────────*/
+
+.portal-menu {
+  border-radius: 14px;
+  box-shadow: 0 12px 36px #2f1e0e1a, 0 2px 8px #2f1e0e0e;
+  animation: scale-in .22s var(--transition-spring) both;
+}
+.portal-option {
+  border-radius: 8px;
+  transition: background .15s, transform .15s var(--transition-spring);
+}
+.portal-option:hover {
+  transform: translateX(2px);
+}
+
+/* ── 19. BOTTOM BANNER — SHIMMER DECORATION ──────────────────────────────── */
+
+.bottom-banner {
+  border-radius: 14px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 8px 32px #c8a06640;
+}
+.bottom-banner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 30%, #ffffff14 50%, transparent 70%);
+  pointer-events: none;
+  animation: shimmer-sweep 5s ease-in-out 2s infinite;
+}
+
+/* ── 20. PAGE TRANSITIONS ─────────────────────────────────────────────────── */
+
+[data-view-pane] {
+  animation: float-up .35s var(--transition-spring) both;
+}
+
+/* ── 21. NOTIFICATION PANEL — ENHANCED ──────────────────────────────────────*/
+
+.notification-item {
+  transition: background .15s, transform .15s;
+  border-radius: 7px;
+  margin: 2px 4px;
+}
+.notification-item:hover {
+  transform: translateX(2px);
+}
+.notification-item.unread {
+  border-left: 3px solid var(--pink);
+}
+
+/* ── 22. SEARCH BOX — FOCUS GLOW ─────────────────────────────────────────── */
+
+.search-box {
+  transition: box-shadow .2s, border-color .2s;
+  border-radius: 8px;
+}
+.search-box:focus-within {
+  border-color: var(--pink);
+  box-shadow: 0 0 0 3px #b7785b1a;
+}
+
+/* ── 23. FOOTER POLISH ─────────────────────────────────────────────────────── */
+
+.footer {
+  background: linear-gradient(to right, #fbf5ec, #f5ecdf);
+  border-top: 1px solid var(--line);
+}
+
+/* ── 24. TICKET DIALOG ─────────────────────────────────────────────────────── */
+
+.ticket-dialog {
+  animation: bounce-in .4s var(--transition-spring) both;
+}
+
+/* ── 25. HELP / FAQ ─────────────────────────────────────────────────────────── */
+
+.help-item {
+  transition: transform .2s var(--transition-spring),
+              box-shadow .2s;
+}
+.help-item:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-card-hover);
+}
+
+/* ── 26. BOOKING DETAILS ─────────────────────────────────────────────────── */
+
+.booking-details {
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+/* ── 27. EVENT DETAILS DIALOG IMPROVEMENTS ───────────────────────────────── */
+
+.event-details-dialog {
+  box-shadow: var(--shadow-dialog);
+  border-radius: 18px;
+}
+.details-content {
+  animation: float-up .32s var(--transition-spring) .08s both;
+}
+
+/* ── 28. COVER SAVED BUTTON ──────────────────────────────────────────────── */
+
+.cover-saved {
+  transition: transform .22s var(--transition-spring),
+              background .15s, color .15s;
+  backdrop-filter: blur(4px);
+  background: #ffffffd0;
+}
+.cover-saved:hover {
+  transform: scale(1.18);
+}
+.cover-saved.saved {
+  animation: bounce-in .35s var(--transition-spring) both;
+}
+
+/* ── 29. AI FINDER — PROFESSIONAL STYLING ────────────────────────────────── */
+
+.ai-finder {
+  border-radius: var(--radius-card);
+  background: linear-gradient(135deg, #f8f2ea, #f1e7d8);
+  box-shadow: var(--shadow-card);
+  border: 1px solid #e5d6c2;
+}
+
+/* ── 30. BRAND MARK FLOAT ────────────────────────────────────────────────── */
+
+.sidebar-footer .brand-mark {
+  transition: transform .3s var(--transition-spring);
+}
+.sidebar-footer:hover .brand-mark {
+  transform: rotate(-8deg) scale(1.1);
+}
+
+/* ── 31. CONTENT SECTION SCROLL REVEAL ──────────────────────────────────── */
+
+.content-section .section-heading {
+  transition: opacity .4s, transform .4s;
+}
+
+/* ── 32. ADMIN TABLE IMPROVEMENTS ────────────────────────────────────────── */
+
+.admin-table th {
+  font-size: 9px;
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ── 33. PROFILE / PORTAL PAGE ───────────────────────────────────────────── */
+
+.page-intro, .portal-heading {
+  animation: float-up .5s var(--transition-spring) both;
+}
+
+/* ── 34. EVENT CATEGORY BADGE ────────────────────────────────────────────── */
+
+.event-category {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 20px;
+  background: #f3e9db;
+  letter-spacing: .6px;
+  transition: background .15s;
+}
+.event-card:hover .event-category {
+  background: #ecdcca;
+}
+
+/* ── 35. SCROLL TRACK STYLING ────────────────────────────────────────────── */
+
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #c8b09a; border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: #a88870; }
+
+/* ── 36. DARK MODE STUB (future-ready) ────────────────────────────────────── */
+
+@media (prefers-color-scheme: dark) {
+  /* Reserved for future dark mode implementation */
+  /* Currently the app uses warm light theme exclusively */
+}
+
+/* ── 37. REDUCED MOTION ACCESSIBILITY ─────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+  .art-sun,
+  .live-dot,
+  .bottom-banner::after,
+  .art-poster::after {
+    animation: none !important;
+  }
+}
+
+/* ── 38. MOBILE RESPONSIVENESS ────────────────────────────────────────────── */
+
+@media (max-width: 650px) {
+  .event-grid .event-card:nth-child(n) {
+    animation-delay: 0.05s;
+  }
+  .hero-copy,
+  .hero-art {
+    animation-delay: 0s;
+  }
+}

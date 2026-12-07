@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f294a">
+  <meta name="description" content="Find your people, discover something new, and make a day of it with Gatherly.">
+  <link rel="icon" type="image/svg+xml" href="/images/gatherly-mark.svg?v=20261128-mark-clean">
+  <title>Gatherly — Find your next something</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body class="app-loading">
+  <aside class="app-sidebar" id="app-sidebar" aria-label="Gatherly navigation">
+    <div class="sidebar-caption" id="sidebar-caption">ATTENDEE PORTAL</div>
+    <nav class="sidebar-nav" aria-label="Main navigation">
+      <div class="notification-wrap">
+        <button class="sidebar-link notification-button" id="notification-button" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="notification-panel">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+          <span>Notifications</span>
+          <span class="notification-count hidden" id="notification-count"></span>
+        </button>
+        <section class="notification-panel hidden" id="notification-panel" aria-label="Notifications">
+          <div class="notification-panel-heading">
+            <div><span class="eyebrow muted-eyebrow">YOUR GATHERLY UPDATES</span><h2>Notifications</h2></div>
+            <button class="mark-notifications-read" id="mark-notifications-read" type="button">Mark all read</button>
+          </div>
+          <div class="notification-list" id="notification-list" aria-live="polite"></div>
+        </section>
+      </div>
+      <div class="sidebar-portal-group" data-portal-nav="user">
+        <a href="#dashboard" class="sidebar-link" data-view="dashboard"><span class="sidebar-link-icon" aria-hidden="true">▦</span><span>Dashboard</span></a>
+        <a href="#discover" class="sidebar-link active" data-view="discover"><span class="sidebar-link-icon" aria-hidden="true">✳</span><span>Discover</span></a>
+        <a href="#my-events" class="sidebar-link" data-view="my-events"><span class="sidebar-link-icon" aria-hidden="true">◷</span><span>Events</span><span class="nav-count" id="nav-count">0</span></a>
+        <a href="#saved-events" class="sidebar-link" data-view="saved-events"><span class="sidebar-link-icon" aria-hidden="true">♡</span><span>Saved events</span><span class="nav-count" id="saved-count">0</span></a>
+        <a href="#help" class="sidebar-link" data-view="help"><span class="sidebar-link-icon" aria-hidden="true">?</span><span>Help &amp; FAQs</span></a>
+      </div>
+      <div class="sidebar-portal-group hidden" data-portal-nav="organizer">
+        <a href="#organizer" class="sidebar-link active" data-view="organizer" data-scroll-target="organizer-view"><span class="sidebar-link-icon" aria-hidden="true">▦</span><span>Organizer overview</span></a>
+        <a href="#organizer-listings" class="sidebar-link" data-view="organizer" data-scroll-target="organizer-listings-panel"><span class="sidebar-link-icon" aria-hidden="true">◷</span><span>My listings</span></a>
+        <a href="#organizer-checkin" class="sidebar-link" data-view="organizer" data-scroll-target="organizer-checkin-panel"><span class="sidebar-link-icon" aria-hidden="true">✓</span><span>Attendee check-in</span></a>
+        <button class="sidebar-link" type="button" data-sidebar-action="organizer-create"><span class="sidebar-link-icon" aria-hidden="true">＋</span><span>Create event</span></button>
+        <a href="#discover" class="sidebar-link" data-view="discover"><span class="sidebar-link-icon" aria-hidden="true">✳</span><span>Public Discover</span></a>
+      </div>
+      <div class="sidebar-portal-group hidden" data-portal-nav="admin">
+        <a href="#admin" class="sidebar-link active" data-view="admin" data-scroll-target="admin-view"><span class="sidebar-link-icon" aria-hidden="true">▦</span><span>Control room</span></a>
+        <a href="#admin-commission" class="sidebar-link" data-view="admin" data-scroll-target="admin-commission-panel"><span class="sidebar-link-icon" aria-hidden="true">◈</span><span>Commission &amp; graph</span></a>
+        <a href="#admin-registrations" class="sidebar-link" data-view="admin" data-scroll-target="admin-registrations-panel"><span class="sidebar-link-icon" aria-hidden="true">◷</span><span>All registrations</span></a>
+        <a href="#admin-events" class="sidebar-link" data-view="admin" data-scroll-target="admin-events-panel"><span class="sidebar-link-icon" aria-hidden="true">✳</span><span>Event listings</span></a>
+        <a href="#admin-users" class="sidebar-link" data-view="admin" data-scroll-target="admin-users-panel"><span class="sidebar-link-icon" aria-hidden="true">☺</span><span>People &amp; access</span></a>
+      </div>
+    </nav>
+    <div class="sidebar-promo-card" id="sidebar-portal-card" role="button" tabindex="0">
+      <strong id="sidebar-card-title">Ask Gatherly AI</strong>
+      <span id="sidebar-card-subtitle">Your event buddy!</span>
+    </div>
+    <div class="sidebar-footer"><span>MAKE ROOM FOR A GOOD TIME</span><span class="sidebar-wordmark"><img src="/images/gatherly-mark.svg?v=20261128-mark-clean" alt=""><span>gatherly<span class="brand-period">.</span></span></span></div>
+  </aside>
+  <button class="sidebar-backdrop hidden" id="sidebar-backdrop" type="button" aria-label="Close navigation"></button>
+  <header class="topbar">
+    <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="app-sidebar"><span></span><span></span><span></span></button>
+    <a class="brand" href="#" aria-label="Gatherly home"><span class="brand-mark"><img src="/images/gatherly-mark.svg?v=20261128-mark-clean" alt=""></span> gatherly</a>
+    <div class="top-actions">
+      <button class="profile-button" id="profile-button" aria-label="Select portal">J</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="view active" id="discover-view">
+      <section class="hero">
+        <div class="hero-copy">
+          <span class="role-badge user-badge">☺ USER PORTAL</span>
+          <div class="eyebrow"><span class="live-dot"></span> YOUR CITY, YOUR KIND OF DAY</div>
+          <h1>Find your next<br><span>something.</span></h1>
+          <p>Good people. Great plans. Find the events that make being there worth it.</p>
+          <a class="button button-light" href="#events-section">Explore events <span>↘</span></a>
+          <div class="hero-social"><div class="avatar-stack"><span>R</span><span>M</span><span>A</span><span>+</span></div><div><strong>2.4k+</strong><small> people showing up</small></div></div>
+        </div>
+        <div class="hero-art" id="hero-art" aria-label="Gatherly event illustration">
+          <div class="art-glow"></div><div class="art-sun"></div><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+          <div class="art-poster"><span>GOOD<br>THINGS<br><b>HAPPEN<br>HERE.</b></span><i>✳</i></div>
+          <div class="art-spark spark-one">✦</div><div class="art-spark spark-two">✳</div><div class="art-caption">MAKE ROOM<br>FOR A GOOD TIME <span>↗</span></div>
+          <div class="art-person person-one"></div><div class="art-person person-two"></div><div class="art-person person-three"></div>
+          <div class="hero-spotlight hidden" id="hero-spotlight" role="button" tabindex="0" aria-label="Featured upcoming event">
+            <span class="spotlight-pill">LIVE SPOTLIGHT</span>
+            <strong id="spotlight-title"></strong>
+            <small id="spotlight-meta"></small>
+          </div>
+        </div>
+        <div class="hero-index">01 <span>/</span> 04</div>
+      </section>
+
+      <section class="content-section" id="events-section">
+        <div class="section-heading">
+            <div><div class="eyebrow muted-eyebrow">ACROSS INDIAN CITIES · ALL TICKETS UNDER ₹500</div><h2>Make a plan.</h2></div>
+          <a class="text-link" href="#events-section" id="clear-filters">See all events <span>↗</span></a>
+        </div>
+        <div class="filter-row">
+          <div class="category-list" id="category-list" aria-label="Filter by category"></div>
+          <label class="search-box"><span>⌕</span><input id="event-search" type="search" placeholder="Find your thing..." aria-label="Search events"><kbd>⌘ K</kbd></label>
+        </div>
+        <section class="ai-finder" aria-label="Ask Gatherly AI">
+          <div class="ai-finder-header">
+            <div>
+              <span class="eyebrow muted-eyebrow">POWERED BY GEMINI</span>
+              <h3>Ask Gatherly AI</h3>
+            </div>
+            <div class="ai-finder-prompts" aria-label="Example prompts">
+              <button class="ai-prompt-chip" type="button" data-ai-prompt="Free outdoor plans">Free outdoor plans</button>
+              <button class="ai-prompt-chip" type="button" data-ai-prompt="Creative workshop under ₹350">Creative under ₹350</button>
+              <button class="ai-prompt-chip" type="button" data-ai-prompt="Calm morning wellness">Calm morning wellness</button>
+              <button class="ai-prompt-chip" type="button" data-ai-prompt="Live music night in Mumbai">Live music in Mumbai</button>
+            </div>
+          </div>
+          <form class="ai-finder-form" id="ai-finder-form">
+            <label class="ai-finder-input-wrap">
+              <span aria-hidden="true">✦</span>
+              <input id="ai-finder-input" type="text" maxlength="300" placeholder="Describe your mood, city, or budget (e.g. &quot;relaxed Sunday brunch or art walk under ₹400&quot;)" aria-label="Ask Gatherly AI to find matching events">
+            </label>
+            <button class="button button-dark button-small" id="ai-finder-submit" type="submit">Ask AI <span>↗</span></button>
+          </form>
+          <div class="ai-finder-status hidden" id="ai-finder-status" role="status" aria-live="polite"></div>
+          <div class="ai-finder-results hidden" id="ai-finder-results">
+            <div class="ai-finder-results-bar">
+              <p id="ai-finder-summary"></p>
+              <button class="table-button" id="ai-finder-clear" type="button">Clear AI picks</button>
+            </div>
+            <div class="event-grid ai-finder-grid" id="ai-finder-grid"></div>
+          </div>
+        </section>
+        <div class="results-note"><span id="results-count">0 events</span><span>Sorted by <button class="sort-button" id="sort-button">Soonest <span>⌄</span></button></span></div>
+        <div class="event-grid" id="event-grid" aria-live="polite"></div>
+      </section>
+    </section>
+
+    <section class="view content-section user-dashboard" id="dashboard-view">
+      <div class="page-intro"><div class="eyebrow muted-eyebrow">YOUR GATHERLY</div><h1>Your plans,<br><span>at a glance.</span></h1><p>Keep track of your registrations and find upcoming events.</p></div>
+      <div class="stats-grid" id="user-dashboard-stats"></div>
+      <section class="dashboard-panel">
+        <div class="panel-heading"><div><h2>Coming up</h2><p>Your next registered events.</p></div><button class="table-button" type="button" data-view="my-events">All my events ↗</button></div>
+        <div class="dashboard-upcoming-list" id="dashboard-upcoming"></div>
+        <div class="dashboard-empty hidden" id="dashboard-upcoming-empty"><span>◷</span><strong>No upcoming plans yet.</strong><p>Find an event and save your spot.</p><button class="button button-dark" type="button" data-view="discover">Discover events ↗</button></div>
+      </section>
+      <section class="dashboard-panel hidden" id="dashboard-discover-events-panel">
+        <div class="panel-heading"><div><h2>Upcoming events</h2><p>Find something good happening soon.</p></div><button class="table-button" type="button" data-view="discover">Explore all ↗</button></div>
+        <div class="dashboard-upcoming-list" id="dashboard-discover-events"></div>
+      </section>
+      <div class="dashboard-shortcuts">
+        <button class="dashboard-shortcut" type="button" data-view="discover"><span>✳</span><strong>Find an event</strong><small>Explore what's happening.</small></button>
+        <button class="dashboard-shortcut" type="button" data-view="saved-events"><span>♡</span><strong>Saved events</strong><small>Pick up where you left off.</small></button>
+      </div>
+    </section>
+
+    <section class="view content-section" id="my-events-view">
+      <div class="page-intro"><div class="eyebrow muted-eyebrow">IT'S A DATE</div><h1>Your plans,<br><span>all in one place.</span></h1><p>Everything you signed up for. See you there.</p></div>
+      <section class="my-events-calendar hidden" id="my-events-calendar" aria-label="Calendar of your event bookings">
+        <div class="my-calendar-heading">
+          <div><div class="eyebrow muted-eyebrow">YOUR BOOKING CALENDAR</div><h2 id="my-calendar-month"></h2><p id="my-calendar-summary"></p></div>
+          <div class="my-calendar-navigation">
+            <button type="button" data-calendar-shift="-1" aria-label="Previous month">‹</button>
+            <button type="button" data-calendar-today>Today</button>
+            <button type="button" data-calendar-shift="1" aria-label="Next month">›</button>
+          </div>
+        </div>
+        <div class="calendar-weekdays" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+        <div class="my-calendar-grid" id="my-calendar-grid"></div>
+        <div class="calendar-agenda-heading"><h3 id="my-calendar-selected-date"></h3><span>YOUR PLANS</span></div>
+        <div class="calendar-agenda" id="my-calendar-agenda"></div>
+      </section>
+      <div class="event-grid" id="my-events-grid"></div>
+      <div class="empty-state hidden" id="my-events-empty"><span>✳</span><h2>Nothing on the calendar. Yet.</h2><p>There's something good happening near you.</p><button class="button button-dark" data-view="discover">Explore events ↗</button></div>
+    </section>
+
+    <section class="view content-section" id="saved-events-view">
+      <div class="page-intro"><div class="eyebrow muted-eyebrow">YOUR SHORTLIST</div><h1>Saved for<br><span>another day.</span></h1><p>Events you want to come back to, all in one place.</p></div>
+      <div class="event-grid" id="saved-events-grid"></div>
+      <div class="empty-state hidden" id="saved-events-empty"><span>♡</span><h2>No saved events yet.</h2><p>Save an event from Discover and it will show up here.</p><button class="button button-dark" type="button" data-view="discover">Find an event ↗</button></div>
+    </section>
+
+    <section class="view content-section help-view" id="help-view">
+      <div class="page-intro"><div class="eyebrow muted-eyebrow">GATHERLY SUPPORT</div><h1>A little help,<br><span>when you need it.</span></h1><p>Quick answers about discovering events, managing bookings, and using your account.</p></div>
+      <div class="help-list">
+        <details class="help-item">
+          <summary>How do I find and save events?</summary>
+          <p>Use Discover to search by event name, category, or venue. Select an event to see its date, location, ticket price, and registration details. Use the heart on an event card to save it to your Saved events list.</p>
+        </details>
+        <details class="help-item">
+          <summary>Where can I manage my registrations?</summary>
+          <p>Open Events in the sidebar to see your bookings on the monthly calendar and in the event list. Select a date to view that day's plans, or choose View ticket for your booking confirmation. You can also cancel a registration from the event list. Paid-ticket cancellations request a refund through the configured payment service.</p>
+        </details>
+        <details class="help-item">
+          <summary>What do event reminders do?</summary>
+          <p>Open the bell in the sidebar to see registration updates, event cancellations, and an in-app reminder when a registered event starts within 24 hours.</p>
+        </details>
+        <details class="help-item">
+          <summary>What can I do from the dashboard?</summary>
+          <p>The dashboard shows your registered events, suggests upcoming events you have not booked yet, and summarizes your saved events. Select Details to review an event before deciding.</p>
+        </details>
+        <details class="help-item">
+          <summary>How do I view event details and register?</summary>
+          <p>Select an event card or its Details button to see the poster, description, date and time, venue, ticket price, and spots left. Choose the registration button to reserve a spot. Free bookings are saved to your account; paid checkout is in test mode.</p>
+        </details>
+        <details class="help-item">
+          <summary>How do I switch portals?</summary>
+          <p>Select your profile button in the top-right corner and choose an available portal. Everyone can use the attendee portal; Organizer and Admin access must be assigned by an administrator.</p>
+        </details>
+        <details class="help-item">
+          <summary>What if an event is full or cancelled?</summary>
+          <p>Event details show how many spots are left. Registration is unavailable when an event is full or cancelled. Cancelled events are removed from Discover and upcoming suggestions; if you registered, you can see the cancellation update in the notification bell.</p>
+        </details>
+        <details class="help-item">
+          <summary>Can I create or manage events?</summary>
+          <p>Public sign-up creates an event-attendee account. An existing administrator can assign Event organizer or Admin access from Admin → People & access. Sign out and back in after a role change for the new portal to appear. The first administrator must be bootstrapped in Firebase Console.</p>
+        </details>
+        <div class="help-note"><strong>Payment note</strong><p>Paid event checkout is configured for Razorpay test mode and does not collect real payments.</p></div>
+      </div>
+    </section>
+
+    <section class="view portal-view content-section" id="admin-view">
+      <div class="portal-heading"><div><div class="eyebrow muted-eyebrow">PLATFORM-WIDE MANAGEMENT</div><h1>Admin <span>control room.</span></h1><p>Review every event, registration, commission, and platform-wide activity.</p></div><span class="role-badge admin-badge">✳ ADMIN PORTAL</span></div>
+      <div class="stats-grid" id="admin-stats"></div>
+      <div class="dashboard-panel commission-panel" id="admin-commission-panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Platform commission &amp; trend</h2>
+            <p>Admin-only commission analytics across active ticket sales.</p>
+          </div>
+          <div class="commission-controls">
+            <label class="commission-rate-label">
+              <span>Rate (%)</span>
+              <input id="admin-commission-rate" type="number" min="0" max="50" step="1" value="10" aria-label="Platform commission percentage">
+            </label>
+            <div class="commission-mode-tabs" role="tablist" aria-label="Commission chart grouping">
+              <button class="commission-mode-btn active" type="button" data-commission-mode="event">By event</button>
+              <button class="commission-mode-btn" type="button" data-commission-mode="month">By month</button>
+            </div>
+          </div>
+        </div>
+        <div class="commission-kpis" id="admin-commission-kpis"></div>
+        <div class="commission-charts-grid">
+          <div class="commission-chart-wrap" id="admin-commission-chart"></div>
+          <div class="commission-chart-wrap" id="admin-commission-pie"></div>
+        </div>
+      </div>
+      <div class="dashboard-panel" id="admin-registrations-panel"><div class="panel-heading"><div><h2>All registrations</h2><p>Live free and paid bookings across Gatherly.</p></div><span class="table-label">LIVE OVERVIEW</span></div><div class="admin-registration-tools"><label class="search-box"><span aria-hidden="true">⌕</span><input id="admin-registration-search" type="search" placeholder="Search attendee or event" aria-label="Search registrations"></label><label class="admin-filter-label">Status<select id="admin-registration-status" aria-label="Filter registrations by status"><option value="all">All registrations</option><option value="active">Active</option><option value="cancelled">Cancelled</option></select></label></div><div class="table-wrap"><table><thead><tr><th>ATTENDEE</th><th>EVENT</th><th>DATE</th><th>PRICE</th><th>STATUS</th><th>CHECK-IN</th></tr></thead><tbody id="admin-registrations"></tbody></table></div></div>
+      <div class="dashboard-panel manage-panel" id="admin-events-panel"><div class="panel-heading"><div><h2>Event listings</h2><p>Review attendance, ticket value, edit details, or cancel an event.</p></div><button class="button button-dark button-small" id="admin-add-event">＋ Add event</button></div><div class="table-wrap"><table><thead><tr><th>EVENT</th><th>CATEGORY</th><th>DATE</th><th>ATTENDEES</th><th class="ticket-value-heading">TICKET VALUE</th><th>TICKET PRICE (INR)</th><th>STATUS / ACTION</th></tr></thead><tbody id="admin-events"></tbody></table></div></div>
+      <div class="dashboard-panel manage-panel" id="admin-users-panel"><div class="panel-heading"><div><h2>People & access</h2><p>Assign portal access to trusted Gatherly accounts. Your own role is protected.</p></div><span class="table-label">ADMIN ONLY</span></div><div class="table-wrap"><table><thead><tr><th>ACCOUNT</th><th>PORTAL ROLE</th><th>ACTION</th></tr></thead><tbody id="admin-users"></tbody></table></div></div>
+    </section>
+
+    <section class="view portal-view content-section" id="organizer-view">
+      <div class="portal-heading"><div><div class="eyebrow muted-eyebrow">EVENT ORGANIZER WORKSPACE</div><h1>Your events, <span>your audience.</span></h1><p>Create events, manage your listings, and track your attendees.</p></div><span class="role-badge organizer-badge">✳ EVENT ORGANIZER PORTAL</span></div>
+      <div class="stats-grid" id="organizer-stats"></div>
+      <div class="dashboard-panel" id="organizer-analytics-panel">
+        <div class="panel-heading"><div><h2>Event analytics</h2><p>Registrations and ticket volume across your events.</p></div><span class="table-label">LIVE TREND</span></div>
+        <div class="commission-chart-wrap" id="organizer-analytics-chart"></div>
+      </div>
+      <div class="dashboard-panel" id="organizer-listings-panel"><div class="panel-heading"><div><h2>Your events</h2><p>Review attendees and ticket value, or manage an event.</p></div><button class="button button-dark button-small" id="organizer-add-event">＋ Create event</button></div><div class="table-wrap"><table><thead><tr><th>EVENT</th><th>DATE</th><th>ATTENDEES</th><th class="ticket-value-heading">TICKET VALUE</th><th>TICKET PRICE (INR)</th><th>STATUS / ACTION</th></tr></thead><tbody id="organizer-events"></tbody></table></div></div>
+      <div class="dashboard-panel" id="organizer-checkin-panel">
+        <div class="panel-heading">
+          <div><h2>QR Code Scanner / Event Check-In</h2><p>Scan attendee QR passes with your camera or verify a Ticket ID manually.</p></div>
+          <span class="table-label" id="organizer-checkin-summary">0 / 0 CHECKED IN</span>
+        </div>
+
+        <div class="attendance-stats-grid" id="organizer-attendance-stats"></div>
+
+        <div class="scanner-layout">
+          <div class="scanner-camera-card">
+            <div class="scanner-controls-top">
+              <label class="admin-filter-label">Event
+                <select id="scanner-event-select" aria-label="Filter scanner by event">
+                  <option value="all">All my events</option>
+                </select>
+              </label>
+              <div class="scanner-btn-row">
+                <button class="button button-dark button-small" id="scanner-start-btn" type="button">Start Scanning</button>
+                <button class="share-event-btn hidden" id="scanner-stop-btn" type="button">Stop Camera</button>
+              </div>
+            </div>
+            <div class="scanner-viewport" id="scanner-viewport">
+              <video id="scanner-video" playsinline muted></video>
+              <canvas id="scanner-canvas" class="hidden"></canvas>
+              <div class="scanner-frame" aria-hidden="true">
+                <span class="scanner-corner tl"></span>
+                <span class="scanner-corner tr"></span>
+                <span class="scanner-corner bl"></span>
+                <span class="scanner-corner br"></span>
+                <span class="scanner-laser"></span>
+              </div>
+              <div class="scanner-placeholder" id="scanner-placeholder">
+                <span>📷</span>
+                <strong>Camera Ready</strong>
+                <small>Click "Start Scanning" to open your laptop or mobile camera.</small>
+              </div>
+            </div>
+            <p class="scanner-status-text" id="scanner-status-text">Ready to scan QR codes or verify manually below.</p>
+            <div class="scanner-manual-row">
+              <input id="scanner-manual-input" type="text" placeholder="Enter Ticket ID (e.g. GTH-...) or paste verification link" aria-label="Manual Ticket ID">
+              <button class="button button-dark button-small" id="scanner-manual-btn" type="button">Verify Ticket</button>
+            </div>
+          </div>
+
+          <div class="scanner-result-card" id="scanner-result-card">
+            <div class="scanner-result-empty" id="scanner-result-empty">
+              <span>✓</span>
+              <strong>Ticket Verification</strong>
+              <p>Scan an attendee's QR code or enter a Ticket ID to verify booking, payment, and check-in status.</p>
+            </div>
+            <div class="scanner-result-body hidden" id="scanner-result-body">
+              <div class="scanner-verdict" id="scanner-verdict"></div>
+              <div class="scanner-fields" id="scanner-fields"></div>
+              <div class="scanner-result-actions">
+                <button class="button button-dark hidden" id="scanner-confirm-btn" type="button">Confirm Check-In ✓</button>
+                <button class="share-event-btn" id="scanner-next-btn" type="button">Scan Next Ticket</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="admin-registration-tools">
+          <label class="search-box"><span aria-hidden="true">⌕</span><input id="organizer-checkin-search" type="search" placeholder="Filter attendance table by attendee, event, or Ticket ID" aria-label="Filter attendance table"></label>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>ATTENDEE NAME</th><th>TICKET ID</th><th>EVENT NAME</th><th>CHECK-IN STATUS</th><th>CHECK-IN TIME</th></tr></thead><tbody id="organizer-checkins"></tbody></table></div>
+      </div>
+      <div class="organizer-note"><span>✳</span><div><strong>Make it a good one.</strong><p>Keep your event details accurate, make your venue information clear, and let people know what to expect.</p></div></div>
+    </section>
+  </main>
+
+  <footer class="footer"><a class="brand footer-brand" href="#"><span class="brand-mark"><img src="/images/gatherly-mark.svg?v=20261128-mark-clean" alt=""></span> gatherly<span class="brand-period">.</span></a><span>Real life looks good on you. © 2026 Gatherly · <a class="footer-help-link" href="#help" data-view="help">Help & FAQs</a></span><a href="#discover" data-view="discover">Back to the good stuff ↑</a></footer>
+
+  <div class="portal-menu hidden" id="portal-menu" role="menu" aria-label="Switch portal">
+    <div class="menu-title">Switch portal</div>
+    <button class="portal-option selected" data-portal="user"><span class="portal-icon user-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.25"></circle><path d="M5 20c.7-3.1 3.2-5 7-5s6.3 1.9 7 5"></path></svg></span><span><strong>Attendee</strong><small>Discover and book events</small></span><span class="option-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></svg></span></button>
+    <button class="portal-option" data-portal="admin"><span class="portal-icon admin-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 19 6v5c0 4.7-2.8 8.3-7 10-4.2-1.7-7-5.3-7-10V6l7-3z"></path><path d="m9 12 2 2 4-4"></path></svg></span><span><strong>Admin</strong><small>Manage the platform</small></span><span class="option-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></svg></span></button>
+    <button class="portal-option" data-portal="organizer"><span class="portal-icon organizer-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"></rect><path d="M8 3v4M16 3v4M4 10h16M8 14h3M8 17h5"></path></svg></span><span><strong>Event organizer</strong><small>Manage your events</small></span><span class="option-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></svg></span></button>
+    <button class="account-action" id="account-sign-out" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"></path></svg><span>Sign out</span></button>
+  </div>
+
+  <dialog id="event-dialog" class="event-dialog">
+    <form id="event-form" method="dialog">
+      <button class="dialog-close" type="button" aria-label="Close dialog">×</button>
+      <div class="eyebrow muted-eyebrow">MAKE IT OFFICIAL</div><h2 id="dialog-title">Create an event.</h2><p class="dialog-description">Give people something to look forward to.</p>
+      <input type="hidden" id="editing-id">
+      <label>Event name<input name="title" required maxlength="70" placeholder="e.g. Sunday in the Park"></label>
+      <div class="form-pair">
+        <div class="category-field">
+          <label for="event-category-select">Category</label>
+          <select id="event-category-select" name="category" required><option>Music</option><option>Food & Drink</option><option>Arts & Culture</option><option>Outdoors</option><option>Wellness</option><option>Community</option></select>
+          <input name="customCategory" type="text" maxlength="40" placeholder="Or type a different category" aria-label="Custom event category" autocomplete="off">
+          <small>Leave blank to use the selected category.</small>
+        </div>
+        <label>Ticket price (INR)<input name="price" type="number" min="0" max="499" step="1" value="0" required></label>
+      </div>
+      <div class="form-pair"><label>Date<input name="date" type="date" required></label><label>Time<input name="time" type="time" value="18:00" required></label></div>
+      <label>Venue<input name="venue" required maxlength="90" placeholder="Venue name, City"></label>
+      <label>Short description<textarea name="description" required maxlength="180" rows="3" placeholder="What's the vibe? Give people a reason to come."></textarea></label>
+      <label>What to expect <span class="optional">(optional)</span><textarea name="expectations" maxlength="500" rows="2" placeholder="Add helpful details for attendees."></textarea></label>
+      <label>Cover image file <span class="optional">(required for new events, up to 5 MB)</span><input name="image" type="file" accept="image/*"><span class="optional">Choose an image from your device. When editing, leave this empty to keep the current image.</span></label>
+      <div class="event-image-preview hidden" id="event-image-preview"><img id="event-image-preview-img" alt=""><span>Attendees will see this cover in Discover and event details.</span></div>
+      <div class="form-error hidden" id="form-error" role="alert"></div>
+      <button class="button button-dark submit-event" type="submit">Save event <span>↗</span></button>
+      <p class="demo-note form-demo-note">Prices are in Indian rupees. Razorpay test checkout — no real payment will be collected.</p>
+    </form>
+  </dialog>
+
+  <dialog id="event-details-dialog" class="event-details-dialog">
+    <button class="dialog-close" type="button" aria-label="Close dialog">×</button>
+    <div class="details-cover" id="details-cover">
+      <img class="details-cover-backdrop" id="details-cover-backdrop" alt="" aria-hidden="true">
+      <img class="details-cover-image" id="details-cover-image" alt="" hidden>
+      <span class="details-category" id="details-category"></span>
+      <span class="details-price" id="details-price"></span>
+    </div>
+    <div class="details-content">
+      <h2 id="details-title"></h2>
+      <div class="details-host" id="details-host"></div>
+      <div class="details-facts" id="details-facts"></div>
+      <section class="details-section">
+        <h3>About this event</h3>
+        <p id="details-description"></p>
+      </section>
+      <section class="details-section hidden" id="expectations-section">
+        <h3>What to expect</h3>
+        <ul id="details-expectations"></ul>
+      </section>
+      <div class="details-trust">
+        <span>✳</span>
+        <p><strong id="details-demo-note"></strong> Confirm event details with the host before attending.</p>
+      </div>
+      <div class="details-action-row">
+        <button class="button button-dark submit-event" id="details-register" type="button"></button>
+        <button class="share-event-btn" id="details-share" type="button" title="Copy or share event link">↗ Share</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="booking-dialog" class="booking-dialog">
+    <form method="dialog" id="booking-form">
+      <button class="dialog-close" type="button" aria-label="Close dialog">×</button>
+      <div class="booking-art" id="booking-art"></div>
+      <div class="eyebrow muted-eyebrow">YOUR NEXT GOOD MEMORY</div><h2 id="booking-title">Save your spot.</h2><p id="booking-description"></p>
+      <div class="booking-details" id="booking-details"></div>
+      <label>Your name<input name="name" required maxlength="60" placeholder="How should we call you?"></label>
+      <label>Email address<input name="email" type="email" required maxlength="254" readonly></label>
+      <button class="button button-dark submit-event" type="submit">Confirm registration <span>↗</span></button>
+      <p class="demo-note form-demo-note">Free registrations are saved to your Gatherly account.</p>
+    </form>
+  </dialog>
+  <dialog id="ticket-dialog" class="ticket-dialog" aria-labelledby="ticket-title">
+    <button class="dialog-close" type="button" aria-label="Close ticket">×</button>
+    <div class="ticket-brand">GATHERLY <span>EVENT PASS</span></div>
+    <div class="ticket-mark" aria-hidden="true">✳</div>
+    <span class="ticket-status" id="ticket-status"></span>
+    <h2 id="ticket-title"></h2>
+    <div class="ticket-details">
+      <div><span>ATTENDEE</span><strong id="ticket-holder"></strong></div>
+      <div><span>DATE &amp; TIME</span><strong id="ticket-date"></strong></div>
+      <div><span>LOCATION</span><strong id="ticket-venue"></strong></div>
+    </div>
+    <div class="ticket-payment"><span>Ticket</span><strong id="ticket-price"></strong><small id="ticket-payment-status"></small></div>
+    <div class="ticket-qr-wrap">
+      <div class="ticket-qr-box" id="ticket-qr-box" aria-label="Event pass QR code"></div>
+      <div class="ticket-qr-meta">
+        <span>TICKET ID</span>
+        <strong id="ticket-pass-code"></strong>
+        <small id="ticket-checkin-badge"></small>
+      </div>
+    </div>
+    <p class="ticket-note">Show this QR Code at the event entrance for check-in.</p>
+    <button class="share-event-btn ticket-share-btn" id="ticket-share" type="button">↗ Copy pass details</button>
+  </dialog>
+  <dialog id="remind-dialog" class="remind-dialog" aria-labelledby="remind-dialog-title">
+    <button class="dialog-close" type="button" aria-label="Close reminder dialog">×</button>
+    <div class="eyebrow muted-eyebrow">EVENT REMINDER</div>
+    <h2 id="remind-dialog-title">Set a reminder.</h2>
+    <p class="remind-dialog-sub" id="remind-dialog-sub"></p>
+    <div class="remind-presets" id="remind-presets">
+      <button class="remind-preset-btn" type="button" data-remind-mins="0">⚡ Immediate (3s test)</button>
+      <button class="remind-preset-btn" type="button" data-remind-mins="15">⏰ 15 minutes before</button>
+      <button class="remind-preset-btn" type="button" data-remind-mins="60">🕐 1 hour before</button>
+      <button class="remind-preset-btn" type="button" data-remind-mins="1440">📅 24 hours before</button>
+    </div>
+    <button class="remind-remove-btn hidden" id="remind-remove-btn" type="button">Remove existing reminder</button>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="page-loading-bar" id="page-loading-bar" aria-hidden="true"></div>
+
+  <div class="chatbot-widget" id="chatbot-widget">
+    <section class="chatbot-panel hidden" id="chatbot-panel" aria-label="Gatherly Event Assistant">
+      <header class="chatbot-header">
+        <div class="chatbot-title-wrap">
+          <span class="chatbot-badge" aria-hidden="true">✦</span>
+          <div class="chatbot-title-text">
+            <h2>Gatherly Assistant</h2>
+            <p>Event concierge</p>
+          </div>
+        </div>
+        <div class="chatbot-header-actions">
+          <button class="chatbot-icon-btn" id="chatbot-history-toggle" type="button" title="Chat history" aria-label="Chat history" aria-expanded="false">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </button>
+          <button class="chatbot-icon-btn" id="chatbot-new-chat" type="button" title="New chat" aria-label="New chat">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+          <button class="chatbot-icon-btn chatbot-close" id="chatbot-close" type="button" title="Close" aria-label="Close assistant">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </header>
+      <div class="chatbot-history hidden" id="chatbot-history" aria-label="Saved chats"></div>
+      <div class="chatbot-messages" id="chatbot-messages" aria-live="polite"></div>
+      <div class="chatbot-quick-chips" id="chatbot-quick-chips" aria-label="Suggested questions">
+        <button class="chatbot-chip" type="button" data-chat-suggest="Show my bookings">My bookings</button>
+        <button class="chatbot-chip" type="button" data-chat-suggest="Free events">Free events</button>
+        <button class="chatbot-chip" type="button" data-chat-suggest="How do I create an event?">Create event</button>
+        <button class="chatbot-chip" type="button" data-chat-suggest="How do cancellations &amp; refunds work?">Refunds</button>
+      </div>
+      <form class="chatbot-form" id="chatbot-form">
+        <input id="chatbot-input" type="text" maxlength="300" placeholder="Ask anything about Gatherly..." aria-label="Ask Gatherly Assistant" autocomplete="off">
+        <button class="button button-dark button-small" type="submit" aria-label="Send message">Send <span>↗</span></button>
+      </form>
+    </section>
+    <button class="chatbot-toggle" id="chatbot-toggle" type="button" aria-expanded="false" aria-controls="chatbot-panel" aria-label="Open Gatherly Assistant">
+      <span class="chatbot-toggle-icon" aria-hidden="true">✦</span>
+      <span>Ask Gatherly</span>
+    </button>
+  </div>
+</body>
+</html>
